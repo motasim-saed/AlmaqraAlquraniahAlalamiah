@@ -18,11 +18,13 @@ def home(request):
 
     return render(request, "website/home.html", context)
 
-
 def financial_support(request):
+    support_accounts = get_financial_support_accounts()
+
     return render(request, "website/support.html", {
-        "support_accounts": get_financial_support_accounts(),
+        "support_accounts": support_accounts,
     })
+
 
 def register(request, role):
     """
