@@ -1,0 +1,10 @@
+django-cors-headers
+Django==6.0.4
+Pillow==12.2.0
+python-dotenv==1.2.2
+supabase==2.28.3
+typing_inspection==0.4.2
+psycopg[binary]
+gunicorn
+whitenoise
+dj-database-url

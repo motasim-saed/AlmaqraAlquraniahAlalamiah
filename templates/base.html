@@ -1,0 +1,57 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}المقـراة القـرانية العـالمية{% endblock %}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- نهاية المكتبات والخطوط -->
+</head>
+
+<body>
+
+    <!-- الشريط العلوي (Navbar) يتم استدعاؤه من ملف منفصل -->
+    {% include "components/navbar.html" %}
+
+    <div class="container mt-5">
+        <!-- قسم عرض رسائل التنبيه والنجاح (Messages) -->
+        {% include "components/messages.html" %}
+
+        <!-- هنا يتم حقن محتوى الصفحات الفرعية التي ترث هذا الملف -->
+        {% block content %}
+        {% endblock %}
+
+    </div>
+
+    <!-- التذييل (Footer) -->
+    {% include "components/footer.html" %}
+
+    <!-- مكتبة SweetAlert2 لإظهار نوافذ التنبيهات المنبثقة بشكل جميل -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        // دالة لعرض رسائل النجاح/الخطأ العامة باستخدام SweetAlert2 إذا وجدت في الرسائل
+        {% if messages %}
+            {% for message in messages %}
+                Swal.fire({
+                    title: "{% if message.tags == 'success' %}تم بنجاح{% else %}تنبيه{% endif %}",
+                    text: "{{ message }}",
+                    icon: "{{ message.tags }}",
+                    confirmButtonText: 'حسناً'
+                });
+            {% endfor %}
+        {% endif %}
+    </script>
+
+
+    <!-- مكتبة JS للمشروع -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+
+</html>

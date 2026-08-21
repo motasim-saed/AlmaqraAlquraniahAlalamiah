@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Tahoma, Arial, sans-serif;
+            background-color: #f4f6f9;
+            padding: 20px;
+        }
+
+        .email-container {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 600px;
+            margin: auto;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .header {
+            text-align: center;
+            color: #14532d;
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .content {
+            font-size: 16px;
+            line-height: 1.9;
+            color: #333;
+        }
+
+        .info-box {
+            background: #f0fdf4;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 20px 0;
+            border: 1px solid #bbf7d0;
+        }
+
+        .warning {
+            color: #b91c1c;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .footer {
+            margin-top: 30px;
+            font-size: 14px;
+            color: #555;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="email-container">
+
+        <div class="header">
+            المقـرأة القـرانيـةالعـالمية
+        </div>
+
+        <div class="content">
+            السلام عليكم ورحمة الله وبركاته،
+            <br><br>
+           / الأخ/الأخت {{ full_name }} حفظك  الله،
+            <br><br>
+
+            نُسعد بإبلاغكم بأنه تم قبول طلب انضمامكم إلى   المقـرأة القـرانيـةالعـالمية.
+            <br><br>
+
+            نسأل الله أن يجعلنا وإياكم من أهل القرآن الذين هم أهل الله وخاصته.
+            <br><br>
+
+            <div class="info-box">
+                <strong>بياناتكم الرسمية:</strong>
+                <br><br>
+                الرقم الأكاديمي: <strong>{{ academic_number }}</strong>
+                <br>
+                الرقم الفريد للتسجيل في التطبيق: <strong>{{ private_code }}</strong>
+
+                <div class="warning">
+                    ⚠️ الرقم الفريد يستخدم لمرة واحدة فقط أثناء التسجيل في التطبيق.
+                </div>
+            </div>
+
+            نسأل الله لكم التوفيق والسداد، ونسعد بانضمامكم إلى أسرة المقـرأة.
+        </div>
+
+        <div class="footer">
+             إدارة المقـرأة القـرانيـةالعـالمية
+        </div>
+
+    </div>
+
+</body>
+
+</html>

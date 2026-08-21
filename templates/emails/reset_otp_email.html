@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; color: #333; line-height: 1.6; }
+        .container { max-width: 600px; margin: 20px auto; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .header { background: #2196F3; color: #fff; padding: 30px; text-align: center; }
+        .content { padding: 30px; text-align: center; }
+        .otp-code { display: inline-block; padding: 15px 30px; background: #e3f2fd; color: #2196F3; font-size: 32px; font-weight: bold; border-radius: 8px; letter-spacing: 5px; margin: 20px 0; border: 2px dashed #2196F3; }
+        .footer { background: #f9f9f9; padding: 20px; text-align: center; font-size: 12px; color: #777; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>المقـراة القـرانيـةالعـالمية</h2>
+        </div>
+        <div class="content">
+            <h3>مرحباً {{ full_name }}</h3>
+            <p>تلقينا طلباً لإعادة تعيين كلمة المرور الخاصة بحسابك.</p>
+            <p>يرجى استخدام الرمز التالي لتفعيل طلبك والمتابعة:</p>
+            <div class="otp-code">{{ otp_code }}</div>
+            <p>إذا لم تطلب أنت هذا الرمز، فيرجى تجاهل هذا البريد الإلكتروني.</p>
+        </div>
+        <div class="footer">
+            <p>جميع الحقوق محفوظة &copy; المقـرأةالقـرانيـة العالميـة</p>
+        </div>
+    </div>
+</body>
+</html>

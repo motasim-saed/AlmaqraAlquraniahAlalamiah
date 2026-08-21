@@ -1,0 +1,323 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}المقرأة القرآنية العالمية | رحلتك مع كتاب الله{% endblock %}
+
+{% block content %}
+<!-- استيراد الأنماط والخطوط الفاخرة -->
+<link rel="stylesheet" href="{% static 'css/home_premium.css' %}">
+<link
+    href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Tajawal:wght@300;400;500;700;800&display=swap"
+    rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+<div class="main-bg-wrapper"></div>
+
+<!-- ================= 0. HERO SECTION ================= -->
+<section class="premium-hero animate__animated animate__fadeIn">
+    <img src="{% static 'images/almaqraa.jpg' %}" alt="Logo" class="hero-logo">
+    <h1 class="hero-title">المقرأة القرآنية العالمية</h1>
+    <p class="hero-subtitle fs-4">
+        بوابتك لتعلم وإتقان كتاب الله بأعلى معايير الجودة الأكاديمية والروحانية.
+    </p>
+    <div class="mt-4">
+        <a href="#how-it-works" class="btn-premium btn-gold">
+            اكتشف المزيد
+            <i class="fa-solid fa-chevron-down ms-2"></i>
+        </a>
+    </div>
+</section>
+
+<!-- ================= 1. آلية العمل ================= -->
+<section id="how-it-works">
+    <div class="container">
+        <h2 class="section-title">آلية العمل في المقرأة</h2>
+        <div class="row g-5 text-center mt-2">
+            <div class="col-md-3">
+                <div class="step-item">
+                    <div class="step-number">1</div>
+                    <h4 class="text-white mb-3">التسجيل الإلكتروني</h4>
+                    <p class="text-light opacity-75">قم بتعبئة نموذج التسجيل بدقة وإرفاق الوثائق المطلوبة.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="step-item">
+                    <div class="step-number">2</div>
+                    <h4 class="text-white mb-3"> التاكد من صحة البيانات </h4>
+                    <p class="text-light opacity-75">سيتم التواصل معك عبر الايميل لتوضيح قبولك او رفضـك .</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="step-item">
+                    <div class="step-number">3</div>
+                    <h4 class="text-white mb-3">تحديد الحلقة</h4>
+                    <p class="text-light opacity-75">يتم إدراجك في الحلقة المناسبة لمستواك مع معلم متخصص .</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="step-item">
+                    <div class="step-number">4</div>
+                    <h4 class="text-white mb-3">بداية الرحلة</h4>
+                    <p class="text-light opacity-75">تبدأ رحلتك في الحفظ والتلاوة عبر تطبيق منفصل خاص بالمقراة .</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= 2. الأهمية ================= -->
+<section id="importance" class="py-5">
+    <div class="container">
+        <h2 class="section-title">لماذا تختار مقرأتنا؟</h2>
+        <div class="row g-4 mt-2">
+            <div class="col-md-4">
+                <div class="glass-card text-center">
+                    <i class="fa-solid fa-scroll fs-1 text-warning mb-4"></i>
+                    <h4 class="text-white mb-3">سند متصل</h4>
+                    <p class="text-light opacity-75">نحرص على تعليم القرآن بالسند المتصل إلى النبي صلى الله عليه وسلم
+                        عبر مشايخنا.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="glass-card text-center">
+                    <i class="fa-solid fa-users-viewfinder fs-1 text-warning mb-4"></i>
+                    <h4 class="text-white mb-3">تخصيص كامل</h4>
+                    <p class="text-light opacity-75">نظام حلقات مصغر يضمن لكل طالب وقتاً كافياً للتصحيح والمتابعة
+                        الفردية.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="glass-card text-center">
+                    <i class="fa-solid fa-laptop-code fs-1 text-warning mb-4"></i>
+                    <h4 class="text-white mb-3">بيئة ذكية</h4>
+                    <p class="text-light opacity-75">نستخدم أحدث تقنيات التعليم عن بُعد لضمان جودة الإتقان والتفاعل.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= 3. الإحصائيات ================= -->
+<section id="stats">
+    <div class="container">
+        <div class="glass-panel text-center">
+            <h2 class="section-title mb-5"> إحصائيـات عـن المقرأة </h2>
+            <div class="row g-4">
+                <div class="col-6 col-md-3 stat-divider">
+                    <div class="stat-card">
+                        <span class="stat-number counter" data-target="{{ applicants_count }}">0</span>
+                        <span class="text-secondary fs-6">طلب تسجيل</span>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 stat-divider">
+                    <div class="stat-card">
+                        <span class="stat-number counter" data-target="{{ students_count }}">0</span>
+                        <span class="text-secondary fs-6">طالب مستمر</span>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 stat-divider">
+                    <div class="stat-card">
+                        <span class="stat-number counter" data-target="{{ teachers_count }}">0</span>
+                        <span class="text-secondary fs-6">معلم مجاز</span>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 stat-divider">
+                    <div class="stat-card">
+                        <span class="stat-number text-gold">100%</span>
+                        <span class="text-secondary fs-6">دقة المتابعة</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= 4. تشجيع وتحفيز ================= -->
+<section id="motivation">
+    <div class="container text-center">
+        <h2 class="section-title">كلمات تضيء الطريق</h2>
+        <div class="quranic-quote shadow-lg animate__animated animate__pulse animate__infinite">
+            ﴿ إِنَّ هَـٰذَا الْقُرْآنَ يَهْدِي لِلَّتِي هِيَ أَقْوَمُ ﴾
+            <br>
+            <small style="font-size: 1rem; opacity: 0.6;">[سورة الإسراء - آية 9]</small>
+        </div>
+
+        <div class="row g-4 mt-5">
+            <div class="col-md-6 mb-3">
+                <div class="glass-panel p-4 h-100" style="border-left: 4px solid var(--primary-gold);">
+                    <p class="fs-5 italic text-light">"خيركم من تعلم القرآن وعلمه" .. هنيئاً لك أن تكون من خيار الناس في
+                        الأرض والسماء.</p>
+                    <small class="text-warning fw-bold">- حديث شريف</small>
+                </div>
+            </div>
+            <div class="col-md-6 mb-3">
+                <div class="glass-panel p-4 h-100" style="border-left: 4px solid var(--emerald-glow);">
+                    <p class="fs-5 italic text-light">"يقال لصاحب القرآن: اقرأ وارتقِ ورتل فإن منزلتك عند ءاخر اية
+                        تقرأٌها " .. ابدأ اليوم لترتقي درجات الجنان غداً.</p>
+                    <small class="text-success fw-bold">- حديث شريف</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= 5. سجل الآن ================= -->
+<section id="register-section">
+    <div class="container text-center">
+        <div class="cta-box shadow-lg">
+            <h2 class="display-5 fw-bold mb-4">انضم إلى ركب أهل القرآن</h2>
+            <p class="lead mb-5 opacity-75">سواء كنت طالباً يطمح للاتقان، أو معلماً يطمح للأثر، مكانك هنا.</p>
+            <div class="d-flex flex-wrap justify-content-center">
+                <a href="{% url 'register' 'student' %}" class="btn-premium btn-gold mx-2 mb-3 px-5">سجل كطالب الآن</a>
+                <a href="{% url 'register' 'teacher' %}"
+                    class="btn btn-outline-light btn-lg rounded-pill mx-2 mb-3 px-5">انضم كمعلم </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- {% if support_accounts %} -->
+<section id="financial-support" class="financial-support-section py-5">
+    <div class="container">
+        <h2 class="section-title">دعم المقرأة</h2>
+        <p class="financial-support-intro text-light opacity-75 text-center mb-4">
+            يمكنك الإيداع عبر أحد الحسابات التالية، ثم نسخ رقم الحساب بالضغط على زر النسخ.
+        </p>
+
+        <div class="row g-4">
+            {% for account in support_accounts %}
+            <div class="col-12 col-md-6 col-xl-4">
+                <article class="support-account-card h-100">
+                    <header class="support-account-header">
+                        <h3>{{ account.provider_name }}</h3>
+
+                        {% if account.account_holder_name %}
+                        <p>{{ account.account_holder_name }}</p>
+                        {% endif %}
+                    </header>
+
+                    <div class="support-account-body">
+                        {% for section in account.sections %}
+                        <h4 class="support-region-title">{{ section.title }}</h4>
+
+                        {% for item in section.items %}
+                        <div class="support-account-row">
+                            <span class="support-currency">{{ item.label }}</span>
+
+                            <code class="support-account-number">
+                                {{ item.number }}
+                            </code>
+
+                            <button type="button" class="copy-account-btn" data-account="{{ item.number }}"
+                                aria-label="نسخ رقم الحساب {{ item.number }}">
+                                <i class="fa-regular fa-copy"></i>
+                                نسخ
+                            </button>
+                        </div>
+                        {% endfor %}
+                        {% endfor %}
+                    </div>
+                </article>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+<!-- {% endif %} -->
+<!-- ================= 6. من نحن ================= -->
+<section id="about" class="pb-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h2 class="section-title text-start mb-4">من نحن؟</h2>
+                <p class="fs-5 text-light opacity-75" style="line-height: 2;">
+                    نحن مؤسسة تعليمية عالمية، نسعى لربط المسلمين بكتاب الله في كل مكان، باستخدام أفضل الوسائل التقنية
+                    الحديثة وتحت إشراف نخبة من كبار القراء والمحفظين، لنقدم تجربة تعليمية فريدة تجمع بين أصالة المنهج
+                    وحداثة الأسلوب.
+                </p>
+                <ul class="list-unstyled mt-4">
+                    <li class="mb-3 text-white"><i class="fa-solid fa-check-circle text-success me-2"></i> رؤيتنا:
+                        الريادة العالمية في تعليم القرآن.</li>
+                    <li class="mb-3 text-white"><i class="fa-solid fa-check-circle text-success me-2"></i> رسالتنا:
+                        تيسير حفظ القرآن لكل مسلم في أي مكان.</li>
+                </ul>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<script>
+    // منطق العدادات للإحصائيات
+    const counters = document.querySelectorAll('.counter');
+    const speed = 200;
+
+    const startCounters = () => {
+        counters.forEach(counter => {
+            const updateCount = () => {
+                const target = +counter.getAttribute('data-target');
+                const count = +counter.innerText;
+                const inc = target / speed;
+
+                if (count < target) {
+                    counter.innerText = Math.ceil(count + inc);
+                    setTimeout(updateCount, 1);
+                } else {
+                    counter.innerText = target;
+                }
+            };
+            updateCount();
+        });
+    };
+
+    // تشغيل العدادات عند الوصول للقسم
+    const statsSection = document.querySelector('#stats');
+    const observer = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting) {
+            startCounters();
+            observer.unobserve(statsSection);
+        }
+    }, { threshold: 0.5 });
+
+    observer.observe(statsSection);
+</script>
+<script>
+    document.querySelectorAll('.copy-account-btn').forEach(function (button) {
+        button.addEventListener('click', async function () {
+            const accountNumber = button.dataset.account;
+            const originalContent = button.innerHTML;
+
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(accountNumber);
+                } else {
+                    const temporaryInput = document.createElement('textarea');
+                    temporaryInput.value = accountNumber;
+                    temporaryInput.setAttribute('readonly', '');
+                    temporaryInput.style.position = 'fixed';
+                    temporaryInput.style.opacity = '0';
+                    document.body.appendChild(temporaryInput);
+                    temporaryInput.select();
+                    document.execCommand('copy');
+                    temporaryInput.remove();
+                }
+
+                button.innerHTML = '<i class="fa-solid fa-check"></i> تم النسخ';
+                button.disabled = true;
+
+                setTimeout(function () {
+                    button.innerHTML = originalContent;
+                    button.disabled = false;
+                }, 1800);
+            } catch (error) {
+                console.error('Copy account error:', error);
+                button.innerHTML = 'تعذر النسخ';
+
+                setTimeout(function () {
+                    button.innerHTML = originalContent;
+                }, 1800);
+            }
+        });
+    });
+</script>
+
+{% endblock %}

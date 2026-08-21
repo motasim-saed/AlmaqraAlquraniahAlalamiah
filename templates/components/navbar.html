@@ -1,0 +1,47 @@
+{% load static %}
+<nav class="navbar navbar-expand-lg navbar-dark maqraa-navbar sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold d-flex align-items-center" href="/">
+            <img src="{% static 'images/almaqraa.jpg' %}" alt="Logo" width="40" height="40" class="rounded-circle me-2 border border-warning">
+            المقـراة القـرانية العـالمية
+        </a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto text-center">
+                <li class="nav-item"><a class="nav-link px-3 fw-bold text-white" href="/">الرئيسية</a></li>
+                <li class="nav-item"><a class="nav-link px-3" href="#how-it-works">آلية العمل</a></li>
+                <li class="nav-item"><a class="nav-link px-3" href="#importance">الأهمية</a></li>
+                <li class="nav-item"><a class="nav-link px-3" href="#stats">الإحصائيات</a></li>
+                <li class="nav-item"><a class="nav-link px-3" href="#motivation">تحفيز</a></li>
+                <li class="nav-item"><a class="nav-link px-3" href="#register-section">سجل الآن</a></li>
+                <li class="nav-item"><a class="nav-link px-3 fw-bold" href="#about">من نحن</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<style>
+    .maqraa-navbar {
+        background: rgba(6, 78, 59, 0.85) !important;
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 15px 0;
+        transition: all 0.3s ease;
+    }
+
+    .nav-link {
+        font-weight: 500;
+        transition: color 0.3s ease;
+    }
+
+    .nav-link:hover {
+        color: #D4AF37 !important;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+</style>
