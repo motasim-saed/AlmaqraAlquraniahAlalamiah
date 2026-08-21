@@ -161,68 +161,34 @@
 </section>
 
 <!-- ================= 5. سجل الآن ================= -->
+<!-- ================= 5. سجل الآن ================= -->
 <section id="register-section">
     <div class="container text-center">
         <div class="cta-box shadow-lg">
             <h2 class="display-5 fw-bold mb-4">انضم إلى ركب أهل القرآن</h2>
-            <p class="lead mb-5 opacity-75">سواء كنت طالباً يطمح للاتقان، أو معلماً يطمح للأثر، مكانك هنا.</p>
-            <div class="d-flex flex-wrap justify-content-center">
-                <a href="{% url 'register' 'student' %}" class="btn-premium btn-gold mx-2 mb-3 px-5">سجل كطالب الآن</a>
-                <a href="{% url 'register' 'teacher' %}"
-                    class="btn btn-outline-light btn-lg rounded-pill mx-2 mb-3 px-5">انضم كمعلم </a>
+            <p class="lead mb-4 opacity-75">
+                سواء كنت طالبًا يطمح للإتقان، أو معلمًا يطمح للأثر، مكانك هنا.
+            </p>
+
+            <div class="registration-actions d-flex flex-wrap justify-content-center gap-2">
+                <a href="{% url 'register' 'student' %}" class="btn-premium btn-gold registration-btn">
+                    سجل كطالب الآن
+                </a>
+                <a href="{% url 'register' 'teacher' %}" class="btn btn-outline-light rounded-pill registration-btn">
+                    انضم كمعلم
+                </a>
+            </div>
+
+            <div class="support-home-action mt-3">
+                <a href="{% url 'financial_support' %}" class="support-quick-link">
+                    <i class="fa-solid fa-hand-holding-heart"></i>
+                    دعم المقرأة
+                </a>
             </div>
         </div>
     </div>
 </section>
 
-{% if support_accounts %}
-<section id="financial-support" class="financial-support-section py-5">
-    <div class="container">
-        <h2 class="section-title">دعم المقرأة</h2>
-        <p class="financial-support-intro text-light opacity-75 text-center mb-4">
-            يمكنك الإيداع عبر أحد الحسابات التالية، ثم نسخ رقم الحساب بالضغط على زر النسخ.
-        </p>
-
-        <div class="row g-4">
-            {% for account in support_accounts %}
-            <div class="col-12 col-md-6 col-xl-4">
-                <article class="support-account-card h-100">
-                    <header class="support-account-header">
-                        <h3>{{ account.provider_name }}</h3>
-
-                        {% if account.account_holder_name %}
-                        <p>{{ account.account_holder_name }}</p>
-                        {% endif %}
-                    </header>
-
-                    <div class="support-account-body">
-                        {% for section in account.sections %}
-                        <h4 class="support-region-title">{{ section.title }}</h4>
-
-                        {% for item in section.items %}
-                        <div class="support-account-row">
-                            <span class="support-currency">{{ item.label }}</span>
-
-                            <code class="support-account-number">
-                                {{ item.number }}
-                            </code>
-
-                            <button type="button" class="copy-account-btn" data-account="{{ item.number }}"
-                                aria-label="نسخ رقم الحساب {{ item.number }}">
-                                <i class="fa-regular fa-copy"></i>
-                                نسخ
-                            </button>
-                        </div>
-                        {% endfor %}
-                        {% endfor %}
-                    </div>
-                </article>
-            </div>
-            {% endfor %}
-        </div>
-    </div>
-</section>
-{% endif %}
 <!-- ================= 6. من نحن ================= -->
 <section id="about" class="pb-5">
     <div class="container">
@@ -279,45 +245,6 @@
     }, { threshold: 0.5 });
 
     observer.observe(statsSection);
-</script>
-<script>
-    document.querySelectorAll('.copy-account-btn').forEach(function (button) {
-        button.addEventListener('click', async function () {
-            const accountNumber = button.dataset.account;
-            const originalContent = button.innerHTML;
-
-            try {
-                if (navigator.clipboard && window.isSecureContext) {
-                    await navigator.clipboard.writeText(accountNumber);
-                } else {
-                    const temporaryInput = document.createElement('textarea');
-                    temporaryInput.value = accountNumber;
-                    temporaryInput.setAttribute('readonly', '');
-                    temporaryInput.style.position = 'fixed';
-                    temporaryInput.style.opacity = '0';
-                    document.body.appendChild(temporaryInput);
-                    temporaryInput.select();
-                    document.execCommand('copy');
-                    temporaryInput.remove();
-                }
-
-                button.innerHTML = '<i class="fa-solid fa-check"></i> تم النسخ';
-                button.disabled = true;
-
-                setTimeout(function () {
-                    button.innerHTML = originalContent;
-                    button.disabled = false;
-                }, 1800);
-            } catch (error) {
-                console.error('Copy account error:', error);
-                button.innerHTML = 'تعذر النسخ';
-
-                setTimeout(function () {
-                    button.innerHTML = originalContent;
-                }, 1800);
-            }
-        });
-    });
 </script>
 
 {% endblock %}

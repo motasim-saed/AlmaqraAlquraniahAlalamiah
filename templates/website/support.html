@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}دعم المقرأة القرآنية{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/home_premium.css' %}">
+<link
+    href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700;800&display=swap"
+    rel="stylesheet">
+
+<div class="main-bg-wrapper"></div>
+<section class="financial-support-page py-4 py-md-5">
+    <div class="container">
+        <div class="support-page-heading text-center mb-4 mb-md-5">
+            <a href="{% url 'home' %}" class="support-back-link">
+                <i class="fa-solid fa-arrow-right"></i> العودة إلى الرئيسية
+            </a>
+            <h1 class="section-title mb-3">دعم المقرأة</h1>
+            <p class="financial-support-intro text-light opacity-75 mb-0">
+                يمكنك الإيداع عبر أحد الحسابات التالية، ثم نسخ رقم الحساب بالضغط على زر النسخ.
+            </p>
+        </div>
+
+        {% if support_accounts %}
+        <div class="row g-3 g-md-4">
+            {% for account in support_accounts %}
+            <div class="col-12 col-md-6 col-xl-4">
+                <article class="support-account-card h-100">
+                    <header class="support-account-header">
+                        <h2>{{ account.provider_name }}</h2>
+                        {% if account.account_holder_name %}
+                        <p>{{ account.account_holder_name }}</p>
+                        {% endif %}
+                    </header>
+                    <div class="support-account-body">
+                        {% for section in account.sections %}
+                        <h3 class="support-region-title">{{ section.title }}</h3>
+                        {% for item in section.items %}
+                        <div class="support-account-row">
+                            <span class="support-currency">{{ item.label }}</span>
+                            <code class="support-account-number">{{ item.number }}</code>
+                            <button type="button" class="copy-account-btn" data-account="{{ item.number }}"
+                                aria-label="نسخ رقم الحساب {{ item.number }}">
+                                <i class="fa-regular fa-copy"></i> نسخ
+                            </button>
+                        </div>
+                        {% endfor %}
+                        {% endfor %}
+                    </div>
+                </article>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="support-empty-state text-center text-light">
+            لا توجد حسابات دعم مضافة حاليًا.
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<script>
+    document.querySelectorAll('.copy-account-btn').forEach(function (button) {
+        button.addEventListener('click', async function () {
+            const accountNumber = button.dataset.account;
+            const originalContent = button.innerHTML;
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(accountNumber);
+                } else {
+                    const input = document.createElement('textarea');
+                    input.value = accountNumber;
+                    input.setAttribute('readonly', '');
+                    input.style.position = 'fixed';
+                    input.style.opacity = '0';
+                    document.body.appendChild(input);
+                    input.select();
+                    document.execCommand('copy');
+                    input.remove();
+                }
+                button.innerHTML = '<i class="fa-solid fa-check"></i> تم النسخ';
+                button.disabled = true;
+                setTimeout(function () {
+                    button.innerHTML = originalContent;
+                    button.disabled = false;
+                }, 1800);
+            } catch (error) {
+                button.innerHTML = 'تعذر النسخ';
+                setTimeout(function () { button.innerHTML = originalContent; }, 1800);
+            }
+        });
+    });
+</script>
+{% endblock %}

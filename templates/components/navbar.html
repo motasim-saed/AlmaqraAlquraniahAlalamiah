@@ -1,22 +1,33 @@
 {% load static %}
 <nav class="navbar navbar-expand-lg navbar-dark maqraa-navbar sticky-top">
     <div class="container">
-        <a class="navbar-brand fw-bold d-flex align-items-center" href="/">
-            <img src="{% static 'images/almaqraa.jpg' %}" alt="Logo" width="40" height="40" class="rounded-circle me-2 border border-warning">
+        <a class="navbar-brand fw-bold d-flex align-items-center" href="{% url 'home' %}">
+            <img src="{% static 'images/almaqraa.jpg' %}" alt="شعار المقرأة" width="40" height="40"
+                class="rounded-circle me-2 border border-warning">
             المقـراة القـرانية العـالمية
         </a>
-        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+            aria-controls="navbarNav" aria-expanded="false" aria-label="فتح القائمة">
             <span class="navbar-toggler-icon"></span>
         </button>
+
         <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ms-auto text-center">
-                <li class="nav-item"><a class="nav-link px-3 fw-bold text-white" href="/">الرئيسية</a></li>
-                <li class="nav-item"><a class="nav-link px-3" href="#how-it-works">آلية العمل</a></li>
-                <li class="nav-item"><a class="nav-link px-3" href="#importance">الأهمية</a></li>
-                <li class="nav-item"><a class="nav-link px-3" href="#stats">الإحصائيات</a></li>
-                <li class="nav-item"><a class="nav-link px-3" href="#motivation">تحفيز</a></li>
-                <li class="nav-item"><a class="nav-link px-3" href="#register-section">سجل الآن</a></li>
-                <li class="nav-item"><a class="nav-link px-3 fw-bold" href="#about">من نحن</a></li>
+            <ul class="navbar-nav ms-auto text-center align-items-lg-center">
+                <li class="nav-item"><a class="nav-link px-3 fw-bold text-white" href="{% url 'home' %}">الرئيسية</a>
+                </li>
+                <li class="nav-item"><a class="nav-link px-3" href="{% url 'home' %}#how-it-works">آلية العمل</a></li>
+                <li class="nav-item"><a class="nav-link px-3" href="{% url 'home' %}#importance">الأهمية</a></li>
+                <li class="nav-item"><a class="nav-link px-3" href="{% url 'home' %}#stats">الإحصائيات</a></li>
+                <li class="nav-item"><a class="nav-link px-3" href="{% url 'home' %}#motivation">تحفيز</a></li>
+                <li class="nav-item"><a class="nav-link px-3" href="{% url 'home' %}#register-section">سجل الآن</a></li>
+                <li class="nav-item"><a class="nav-link px-3 fw-bold" href="{% url 'home' %}#about">من نحن</a></li>
+                <li class="nav-item support-nav-item">
+                    <a class="nav-link px-3 support-nav-link" href="{% url 'financial_support' %}">
+                        <i class="fa-solid fa-hand-holding-heart me-1"></i>
+                        الدعم المادي
+                    </a>
+                </li>
             </ul>
         </div>
     </div>
@@ -39,6 +50,31 @@
 
     .nav-link:hover {
         color: #D4AF37 !important;
+    }
+
+    .support-nav-link {
+        color: #D4AF37 !important;
+        font-weight: 700 !important;
+    }
+
+    .support-nav-link:hover {
+        color: #F9D976 !important;
+    }
+
+    @media (max-width: 991.98px) {
+        .navbar-nav {
+            padding: 0.75rem 0;
+        }
+
+        .support-nav-item {
+            margin-top: 0.35rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .support-nav-link {
+            display: inline-block;
+            margin-top: 0.35rem;
+        }
     }
 
     html {

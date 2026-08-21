@@ -10,18 +10,19 @@ from management.models import Profile, RegistrationRequest, SystemSetting
 from management.storage_service import upload_pledge
 
 def home(request):
-    support_accounts = get_financial_support_accounts()
-    print("SUPPORT ACCOUNTS SENT TO TEMPLATE:", support_accounts)
-
     context = {
         "applicants_count": 200,
         "students_count": 26498,
         "teachers_count": 2956,
-        "support_accounts": support_accounts,
     }
 
     return render(request, "website/home.html", context)
 
+
+def financial_support(request):
+    return render(request, "website/support.html", {
+        "support_accounts": get_financial_support_accounts(),
+    })
 
 def register(request, role):
     """

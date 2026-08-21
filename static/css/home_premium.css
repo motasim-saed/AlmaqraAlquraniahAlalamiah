@@ -346,3 +346,159 @@ section {
         border-bottom: none;
     }
 }
+/* أزرار التسجيل والدعم */
+.registration-actions {
+    align-items: center;
+}
+
+.registration-btn {
+    min-width: 175px;
+    padding: 11px 22px !important;
+    font-size: 1rem !important;
+    line-height: 1.4;
+}
+
+.support-quick-link,
+.support-nav-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    color: var(--primary-gold, #d4af37);
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.support-quick-link {
+    min-width: 175px;
+    padding: 10px 22px;
+    border: 1px solid var(--primary-gold, #d4af37);
+    border-radius: 50px;
+    background: rgba(212, 175, 55, 0.08);
+    transition: 0.25s ease;
+}
+
+.support-quick-link:hover {
+    color: #171717;
+    background: var(--primary-gold, #d4af37);
+}
+
+/* شاشة الدعم المستقلة */
+.financial-support-page {
+    min-height: 70vh;
+}
+
+.support-page-heading {
+    max-width: 760px;
+    margin-inline: auto;
+}
+
+.support-back-link {
+    display: inline-flex;
+    gap: 0.45rem;
+    align-items: center;
+    margin-bottom: 1.25rem;
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    font-size: 0.92rem;
+}
+
+.support-back-link:hover {
+    color: var(--primary-gold, #d4af37);
+}
+
+.support-empty-state {
+    padding: 2rem 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+/* تحسين البطاقات على كل المقاسات */
+.support-account-card {
+    border-radius: 18px;
+}
+
+.support-account-header {
+    padding: 0.85rem 0.9rem;
+}
+
+.support-account-header h2 {
+    margin: 0;
+    color: var(--primary-gold, #d4af37);
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.support-account-header p {
+    margin: 0.2rem 0 0;
+    font-size: 0.82rem;
+}
+
+.support-account-body {
+    padding: 0.7rem;
+}
+
+.support-region-title {
+    margin: 0.4rem 0 0.55rem;
+    padding-bottom: 0.3rem;
+    font-size: 0.88rem;
+}
+
+.support-account-row {
+    grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+    gap: 0.35rem;
+    margin-bottom: 0.45rem;
+    padding: 0.45rem;
+    border-radius: 10px;
+}
+
+.support-currency {
+    font-size: 0.76rem;
+}
+
+.support-account-number {
+    font-size: 0.82rem;
+}
+
+.copy-account-btn {
+    padding: 0.32rem 0.52rem;
+    border-radius: 7px;
+    font-size: 0.72rem;
+}
+
+@media (max-width: 575.98px) {
+
+    .registration-btn,
+    .support-quick-link {
+        min-width: 150px;
+        padding: 9px 15px !important;
+        font-size: 0.9rem !important;
+    }
+
+    .support-account-row {
+        grid-template-columns: 3.25rem minmax(0, 1fr);
+        align-items: center;
+    }
+
+    .copy-account-btn {
+        grid-column: 1 / -1;
+        width: 100%;
+        padding-block: 0.42rem;
+    }
+
+    .support-account-number {
+        font-size: 0.76rem;
+    }
+}
+
+@media (min-width: 576px) and (max-width: 767.98px) {
+    .support-account-row {
+        grid-template-columns: 3.4rem minmax(0, 1fr);
+    }
+
+    .copy-account-btn {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+}
