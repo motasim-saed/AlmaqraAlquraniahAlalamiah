@@ -46,6 +46,9 @@ class RegistrationRequestForm(forms.ModelForm):
             if "hifz_level" in self.fields:
                 del self.fields["hifz_level"]
             self.fields["eligibility_proof"].required = True
+            if "pledge_file" in self.fields:
+                self.fields["pledge_file"].required = False
+                self.fields["pledge_file"].label = "رفع صورة التعهد (اختياري)"
 
         if role == "student":
             if "can_cover_balance" in self.fields:
@@ -56,6 +59,8 @@ class RegistrationRequestForm(forms.ModelForm):
                 del self.fields["specialization"]
             if "hifz_level" in self.fields:
                 self.fields["hifz_level"].required = True
+            if "pledge_file" in self.fields:
+                self.fields["pledge_file"].required = True
             
         # منطق الدفعة للطلاب والمعلمين معاً
         if 'batch_number' in self.fields and settings.batch_mode == 'admin':
