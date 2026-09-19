@@ -51,7 +51,7 @@ class Profile(models.Model):
     full_name = models.TextField()
     email = models.TextField()
     role = models.TextField()
-    # pledge_file_url = models.TextField(null=True)
+    pledge_file_url = models.TextField(null=True)
     academic_number = models.TextField()
     private_code = models.TextField()
     joined_at = models.DateTimeField(auto_now_add=True)
