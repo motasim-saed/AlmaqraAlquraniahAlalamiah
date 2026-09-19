@@ -1,14 +1,11 @@
 document.addEventListener("DOMContentLoaded", function () {
 
+    // ── 1. العدادات التنازلية / التصاعدية ──
     const counters = document.querySelectorAll(".counter");
-
     counters.forEach(counter => {
-
         const updateCounter = () => {
-
             const target = +counter.getAttribute("data-target");
             const count = +counter.innerText;
-
             const speed = 200;
             const increment = target / speed;
 
@@ -18,14 +15,47 @@ document.addEventListener("DOMContentLoaded", function () {
             } else {
                 counter.innerText = target;
             }
-
         };
-
         updateCounter();
-
     });
 
-    // ── تهيئة معاينة الملفات المرفوعة ──
+    // ── 2. تهيئة حقل رقم الهاتف ومعالجة إرسال النموذج ──
+    const phoneInput = document.querySelector("#phone");
+    let iti = null;
+
+    if (phoneInput && typeof window.intlTelInput !== "undefined") {
+        iti = window.intlTelInput(phoneInput, {
+            initialCountry: "ye",
+            separateDialCode: true,
+            preferredCountries: ["ye", "sa", "ae", "eg", "kw", "qa", "bh", "om", "jo", "ly", "tn", "ma"],
+            utilsScript: "https://cdn.jsdelivr.net/npm/intl-tel-input@21.0.1/build/js/utils.js",
+        });
+    }
+
+    const form = document.querySelector("form");
+    if (form) {
+        form.addEventListener("submit", function () {
+            // دمج مفتاح الدولة مع الرقم عند الإرسال
+            if (iti && phoneInput) {
+                phoneInput.value = iti.getNumber();
+            }
+
+            // إظهار شاشة الانتظار والتحميل
+            const overlay = document.getElementById("loading-overlay");
+            if (overlay) {
+                overlay.classList.add("active");
+            }
+
+            // تعطيل زر الإرسال لمنع التكرار
+            const submitBtn = form.querySelector('button[type="submit"]');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.style.cursor = "not-allowed";
+            }
+        });
+    }
+
+    // ── 3. تهيئة معاينة الملفات المرفوعة ──
     initFileUploadPreviews();
 });
 
@@ -135,7 +165,7 @@ function formatFileSize(bytes) {
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     const formatted = parseFloat((bytes / Math.pow(k, i)).toFixed(2));
     const mbValue = (bytes / (1024 * 1024)).toFixed(2);
-    
+
     if (i >= 2) {
         return `${formatted} ${sizes[i]}`;
     } else {
@@ -168,4 +198,3 @@ function escapeHtml(str) {
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
 }
-
