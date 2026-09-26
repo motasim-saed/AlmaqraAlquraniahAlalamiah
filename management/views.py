@@ -237,7 +237,7 @@ def reject_request(request, request_id):
                 html = render_to_string("emails/rejection_email.html", {"full_name": req.full_name, "reason": reason})
                 from django.core.mail import EmailMultiAlternatives
                 email = EmailMultiAlternatives(
-                    subject="نتيجة طلب التسجيل - مقـرأة القرآن الكريم",
+                    subject="نتيجة طلب التسجيل - المقراة  القرانية  العالمية ",
                     body=strip_tags(html), from_email=settings.EMAIL_HOST_USER, to=[req.email],
                 )
                 email.attach_alternative(html, "text/html")
@@ -431,7 +431,7 @@ def assign_examiner(request, circle_id, teacher_id):
             })
             from django.core.mail import EmailMultiAlternatives
             email_msg = EmailMultiAlternatives(
-                subject="تعيين كمُختبِر - مقرأة القرآن الكريم",
+                subject="تعيين كمُختبِر - المقرأة القرآنية العالمية",
                 body=strip_tags(html),
                 from_email=settings.EMAIL_HOST_USER,
                 to=[teacher_profile.email],
@@ -724,7 +724,7 @@ def api_forgot_password(request):
                 "otp_code": new_code,
             })
             email_msg = EmailMultiAlternatives(
-                subject="رمز استعادة كلمة المرور - مقرأة القرآن الكريم",
+                subject="رمز استعادة كلمة المرور - المقرأة القرآنية العالمية",
                 body=strip_tags(html),
                 from_email=settings.EMAIL_HOST_USER,
                 to=[profile.email],
