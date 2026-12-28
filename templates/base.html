@@ -33,19 +33,31 @@
     {% include "components/footer.html" %}
 
     <!-- مكتبة SweetAlert2 لإظهار نوافذ التنبيهات المنبثقة بشكل جميل -->
+    {% if messages %}
+    <div id="django-messages" hidden>
+        {% for message in messages %}
+        <span data-tags="{{ message.tags }}" data-text="{{ message }}"></span>
+        {% endfor %}
+    </div>
+    {% endif %}
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         // دالة لعرض رسائل النجاح/الخطأ العامة باستخدام SweetAlert2 إذا وجدت في الرسائل
-        {% if messages %}
-            {% for message in messages %}
+        const messagesContainer = document.getElementById('django-messages');
+        if (messagesContainer) {
+            const validIcons = ['success', 'error', 'warning', 'info', 'question'];
+            messagesContainer.querySelectorAll('span').forEach((el) => {
+                const tags = (el.dataset.tags || '').split(' ');
+                const icon = validIcons.find((name) => tags.includes(name)) || 'info';
+                const isSuccess = icon === 'success';
                 Swal.fire({
-                    title: "{% if message.tags == 'success' %}تم بنجاح{% else %}تنبيه{% endif %}",
-                    text: "{{ message }}",
-                    icon: "{{ message.tags }}",
+                    title: isSuccess ? 'تم بنجاح' : 'تنبيه',
+                    text: el.dataset.text || '',
+                    icon: icon,
                     confirmButtonText: 'حسناً'
                 });
-            {% endfor %}
-        {% endif %}
+            });
+        }
     </script>
 
 

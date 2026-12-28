@@ -29,12 +29,12 @@ if load_dotenv:
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.getenv('SECRET_KEY')
-API_SECRET_KEY = os.getenv('API_SECRET_KEY', 'maqraa_default_secret_2026')
+API_SECRET_KEY = os.environ['API_SECRET_KEY']
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.getenv('DEBUG', 'True').lower() == 'true'
+DEBUG = os.getenv('DEBUG', 'False').lower() == 'true'
 
-ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', '*').split(',')
+ALLOWED_HOSTS = [h.strip() for h in os.getenv('ALLOWED_HOSTS', '').split(',') if h.strip()]
 
 
 # Application definition
@@ -159,9 +159,6 @@ MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 SUPABASE_URL = os.getenv('SUPABASE_URL')
 SUPABASE_SERVICE_ROLE_KEY = os.getenv('SUPABASE_SERVICE_ROLE_KEY')
 SUPABASE_STORAGE_BUCKET = "pledges"
-
-# API Security
-API_SECRET_KEY = os.getenv('API_SECRET_KEY', 'maqraa_default_secret_2026')
 
 # CORS Configuration
 CORS_ALLOW_ALL_ORIGINS = True
