@@ -8,12 +8,16 @@ from django.conf import settings
 from django.views.decorators.csrf import csrf_exempt
 from django.core.cache import cache
 from django.db import connection, transaction
+import logging
 import random
 import secrets
 import json
 
+logger = logging.getLogger(__name__)
+
 from django.db.models import Max, F
 from .models import RegistrationRequest, Profile, Student, Teacher, SystemSetting, BatchSequence, SystemStats
+from .phone_utils import normalize_phone
 from management.storage_service import supabase, delete_pledge, get_signed_url, get_public_url
 from functools import wraps
 
@@ -67,7 +71,6 @@ def generate_academic_number(role, batch_number=None):
 
 @csrf_exempt
 @api_key_required
-@transaction.atomic
 def approve_request(request, request_id):
     req = get_object_or_404(RegistrationRequest, id=request_id)
 
@@ -77,51 +80,58 @@ def approve_request(request, request_id):
     if req.role == "student" and not req.pledge_file_url:
         return JsonResponse({"status": "error", "message": "خطأ: لا يمكن قبول الطالب بدون صورة التعهد."}, status=400)
 
+    # 1. تطبيع البريد والتحقق المبكر من عدم وجود حساب مسجل مسبقاً
+    email_clean = (req.email or "").strip().lower()
+    if Profile.objects.filter(email=email_clean).exists():
+        return JsonResponse({"status": "error", "message": "هذا البريد مسجل مسبقاً"}, status=409)
+
+    phone_n = normalize_phone(req.phone)
+    if phone_n and Profile.objects.filter(phone=phone_n).exists():
+        return JsonResponse({"status": "error", "message": "رقم الهاتف مسجل مسبقاً"}, status=200)
+
+    pledge_file_url = req.pledge_file_url
+    eligibility_proof_url = req.eligibility_proof
+
     try:
-        # 1. تنظيف وتجهيز البيانات
-        email_clean = req.email.strip().lower()
-        Profile.objects.filter(email=email_clean).delete()
+        with transaction.atomic():
+            academic_number = generate_academic_number(req.role, req.batch_number)
+            private_code = str(random.randint(100000, 999999))
 
-        academic_number = generate_academic_number(req.role, req.batch_number)
-        private_code = str(random.randint(100000, 999999))
+            user_data = {
+                "email": email_clean,
+                "password": private_code,
+                "user_metadata": {
+                    "full_name": req.full_name,
+                    "role": req.role,
+                    "academic_number": academic_number
+                },
+                "email_confirm": True
+            }
 
-        user_data = {
-            "email": email_clean,
-            "password": private_code,
-            "user_metadata": {
-                "full_name": req.full_name,
-                "role": req.role,
-                "academic_number": academic_number
-            },
-            "email_confirm": True
-        }
+            # 2. إنشاء أو تحديث حساب Supabase Auth
+            # الاستراتيجية: حاول الإنشاء أولاً، وإذا فشل بسبب التكرار ابحث وحدّث
+            user_id = None
+            try:
+                auth_res = supabase.auth.admin.create_user(user_data)
+                if hasattr(auth_res, 'user') and auth_res.user:
+                    user_id = auth_res.user.id
+                elif isinstance(auth_res, dict):
+                    user_id = auth_res.get('user', {}).get('id') or auth_res.get('id')
+                print(f"✅ تم إنشاء مستخدم جديد: {user_id}")
 
-        # 2. إنشاء أو تحديث حساب Supabase Auth
-        # الاستراتيجية: حاول الإنشاء أولاً، وإذا فشل بسبب التكرار ابحث وحدّث
-        user_id = None
-        try:
-            auth_res = supabase.auth.admin.create_user(user_data)
-            if hasattr(auth_res, 'user') and auth_res.user:
-                user_id = auth_res.user.id
-            elif isinstance(auth_res, dict):
-                user_id = auth_res.get('user', {}).get('id') or auth_res.get('id')
-            print(f"✅ تم إنشاء مستخدم جديد: {user_id}")
-
-        except Exception as create_err:
-            err_str = str(create_err).lower()
-            # إذا كان الخطأ بسبب تكرار الإيميل → ابحث عنه وحدّثه
-            if "already" in err_str or "registered" in err_str or "exists" in err_str or "duplicate" in err_str:
-                print(f"⚠️ المستخدم موجود مسبقاً، جاري البحث عنه وتحديثه...")
-                try:
+            except Exception as create_err:
+                err_str = str(create_err).lower()
+                # إذا كان الخطأ بسبب تكرار الإيميل → ابحث عنه وحدّثه
+                if "already" in err_str or "registered" in err_str or "exists" in err_str or "duplicate" in err_str:
+                    print(f"⚠️ المستخدم موجود مسبقاً، جاري البحث عنه وتحديثه...")
                     # تحسين: البحث عن المستخدم بشكل أسرع لتجنب الـ Timeout على Render
                     found_id = None
                     # تحسين ذكي: البحث عن المستخدم في قاعدة بياناتنا المحلية أولاً
                     # هذا أسرع بكثير ولا يستهلك ذاكرة الخادم
-                    found_id = None
                     existing_p = Profile.objects.filter(email=email_clean).first()
                     if existing_p:
                         found_id = existing_p.id
-                    
+
                     # إذا لم نجده في قاعدة البيانات (حالة نادرة)، نبحث في أول صفحة من Supabase كخيار أخير
                     if not found_id:
                         res = supabase.auth.admin.list_users(page=1, per_page=50)
@@ -137,85 +147,73 @@ def approve_request(request, request_id):
                         user_id = found_id
                         print(f"✅ تم تحديث المستخدم القديم: {user_id}")
                     else:
-                        return JsonResponse({
-                            "status": "error",
-                            "message": "البريد الإلكتروني مسجل مسبقاً في Supabase لكن تعذّر العثور عليه. تحقق من لوحة Supabase يدوياً."
-                        }, status=500)
+                        raise RuntimeError("البريد الإلكتروني مسجل مسبقاً في Supabase لكن تعذّر العثور عليه.")
+                else:
+                    # خطأ مختلف تماماً لا علاقة له بالتكرار
+                    raise
 
-                except Exception as lookup_err:
-                    return JsonResponse({
-                        "status": "error",
-                        "message": f"فشل البحث عن المستخدم الموجود. السبب: {str(lookup_err)}"
-                    }, status=500)
+            if not user_id:
+                raise RuntimeError("فشل استلام رقم تعريف المستخدم من Supabase (User ID invalid).")
+
+            # 3. الانتقال النهائي للـ Profile وحذف طلب المتقدمين
+            defaults = {
+                "full_name": req.full_name, "email": email_clean, "role": req.role,
+                "academic_number": academic_number, "private_code": private_code,
+                "joined_at": timezone.now(), "gender": req.gender, "phone": phone_n,
+                "age": req.age, "academic_qualification": req.academic_qualification,
+                "batch_number": req.batch_number
+            }
+
+            profile, created = Profile.objects.update_or_create(id=user_id, defaults=defaults)
+
+            if req.role == "student":
+                Student.objects.update_or_create(user=profile, defaults={"hifz_level": req.hifz_level})
             else:
-                # خطأ مختلف تماماً لا علاقة له بالتكرار
-                return JsonResponse({
-                    "status": "error",
-                    "message": f"فشل إنشاء الحساب في Supabase. السبب: {str(create_err)}"
-                }, status=500)
+                Teacher.objects.update_or_create(user=profile, defaults={
+                    "can_cover_balance": req.can_cover_balance, "eligibility_proof": req.eligibility_proof,
+                    "specialization": req.specialization
+                })
 
-        if not user_id:
-            return JsonResponse({"status": "error", "message": "فشل استلام رقم تعريف المستخدم من Supabase (User ID invalid)."}, status=500)
+            # 4. إرسال البريد
+            try:
+                html = render_to_string("emails/acceptance_email.html", {
+                    "full_name": req.full_name, "academic_number": academic_number, "private_code": private_code,
+                })
+                email_msg = EmailMultiAlternatives(
+                    subject="قبول طلب الانضمام -  ",
+                    body=strip_tags(html), from_email=settings.EMAIL_HOST_USER, to=[email_clean],
+                )
+                email_msg.attach_alternative(html, "text/html")
+                email_msg.send()
+            except: pass
 
+            # 5. تحديث الإحصائيات (تقليل المتقدمين وزيادة المقبولين)
+            stats = SystemStats.get_stats()
+            if req.role == "student":
+                stats.pending_students = F('pending_students') - 1
+                stats.total_students = F('total_students') + 1
+                if req.gender == "ذكر": stats.male_students = F('male_students') + 1
+                else: stats.female_students = F('female_students') + 1
+            else:
+                stats.pending_teachers = F('pending_teachers') - 1
+                stats.total_teachers = F('total_teachers') + 1
+            stats.save()
 
-        # 3. الانتقال النهائي للـ Profile وحذف طلب المتقدمين
-        defaults = {
-            "full_name": req.full_name, "email": email_clean, "role": req.role,
-            "academic_number": academic_number, "private_code": private_code,
-            "joined_at": timezone.now(), "gender": req.gender, "phone": req.phone,
-            "age": req.age, "academic_qualification": req.academic_qualification,
-            "batch_number": req.batch_number
-        }
-        
-        profile, created = Profile.objects.update_or_create(id=user_id, defaults=defaults)
+            # 6. حذف الطلب بعد إتمام كافة التحديثات داخل المعاملة
+            req_name = req.full_name
+            req.delete()
 
-        if req.role == "student":
-            Student.objects.update_or_create(user=profile, defaults={"hifz_level": req.hifz_level})
-        else:
-            Teacher.objects.update_or_create(user=profile, defaults={
-                "can_cover_balance": req.can_cover_balance, "eligibility_proof": req.eligibility_proof,
-                "specialization": req.specialization
-            })
+        # 7. حذف ملف التعهد والمرفقات بعد نجاح المعاملة والتأكد من حفظ الحساب وحذف الطلب
+        if pledge_file_url:
+            delete_pledge(pledge_file_url)
+        if eligibility_proof_url:
+            delete_pledge(eligibility_proof_url)
 
-        # 4. إرسال البريد
-        try:
-            html = render_to_string("emails/acceptance_email.html", {
-                "full_name": req.full_name, "academic_number": academic_number, "private_code": private_code,
-            })
-            email_msg = EmailMultiAlternatives(
-                subject="قبول طلب الانضمام -  ",
-                body=strip_tags(html), from_email=settings.EMAIL_HOST_USER, to=[email_clean],
-            )
-            email_msg.attach_alternative(html, "text/html")
-            email_msg.send()
-        except: pass
-
-        # 5. تحديث الإحصائيات (تقليل المتقدمين وزيادة المقبولين)
-        stats = SystemStats.get_stats()
-        if req.role == "student":
-            stats.pending_students = F('pending_students') - 1
-            stats.total_students = F('total_students') + 1
-            if req.gender == "ذكر": stats.male_students = F('male_students') + 1
-            else: stats.female_students = F('female_students') + 1
-        else:
-            stats.pending_teachers = F('pending_teachers') - 1
-            stats.total_teachers = F('total_teachers') + 1
-        stats.save()
-
-        # 6. حذف الطلب والملفات
-        if req.pledge_file_url: delete_pledge(req.pledge_file_url)
-        if req.eligibility_proof: delete_pledge(req.eligibility_proof)
-        
-        req_name = req.full_name
-        req.delete()
-        
         return JsonResponse({"status": "success", "message": f"تم قبول {req_name} بنجاح.", "academic_number": academic_number})
 
-    except Exception as e:
-        import traceback
-        print(f"❌ ERROR IN APPROVE_REQUEST: {str(e)}")
-        print(traceback.format_exc())
-        return JsonResponse({"status": "error", "message": f"خطأ في المعالجة: {str(e)}"}, status=500)
+    except Exception:
+        logger.exception("Error in approve_request for request_id=%s", request_id)
+        return JsonResponse({"status": "error", "message": "تعذر إتمام القبول"}, status=500)
 
 @csrf_exempt
 @api_key_required
@@ -585,7 +583,7 @@ def api_register(request, role):
             obj = RegistrationRequest()
             obj.email = email
             obj.full_name = full_name
-            obj.phone = request.POST.get("phone", "")
+            obj.phone = normalize_phone(request.POST.get("phone", ""))
             obj.gender = request.POST.get("gender", "")
             obj.role = role
             obj.status = "pending"

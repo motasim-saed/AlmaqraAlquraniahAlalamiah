@@ -1,6 +1,7 @@
 from django import forms
 from django.core.exceptions import ValidationError
 from .models import RegistrationRequest, SystemSetting
+from .phone_utils import normalize_phone
 import re
 
 class RegistrationRequestForm(forms.ModelForm):
@@ -192,7 +193,7 @@ class RegistrationRequestForm(forms.ModelForm):
         phone = self.cleaned_data.get("phone")
         if not re.match(r"^\+?\d{8,15}$", phone):
             raise ValidationError("رقم الهاتف غير صحيح. يجب أن يتكون من 9 أرقام على الأقل.")
-        return phone
+        return normalize_phone(phone)
 
     def clean_pledge_file(self):
         file = self.cleaned_data.get("pledge_file")
