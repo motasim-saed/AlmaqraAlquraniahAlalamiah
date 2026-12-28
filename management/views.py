@@ -83,7 +83,7 @@ def approve_request(request, request_id):
     # 1. تطبيع البريد والتحقق المبكر من عدم وجود حساب مسجل مسبقاً
     email_clean = (req.email or "").strip().lower()
     if Profile.objects.filter(email=email_clean).exists():
-        return JsonResponse({"status": "error", "message": "هذا البريد مسجل مسبقاً"}, status=409)
+        return JsonResponse({"status": "error", "message": "هذا البريد مسجل مسبقاً"}, status=200)
 
     phone_n = normalize_phone(req.phone)
     if phone_n and Profile.objects.filter(phone=phone_n).exists():
@@ -91,6 +91,7 @@ def approve_request(request, request_id):
 
     pledge_file_url = req.pledge_file_url
     eligibility_proof_url = req.eligibility_proof
+    created_user_id = None
 
     try:
         with transaction.atomic():
@@ -117,6 +118,7 @@ def approve_request(request, request_id):
                     user_id = auth_res.user.id
                 elif isinstance(auth_res, dict):
                     user_id = auth_res.get('user', {}).get('id') or auth_res.get('id')
+                created_user_id = user_id
                 print(f"✅ تم إنشاء مستخدم جديد: {user_id}")
 
             except Exception as create_err:
@@ -185,7 +187,8 @@ def approve_request(request, request_id):
                 )
                 email_msg.attach_alternative(html, "text/html")
                 email_msg.send()
-            except: pass
+            except Exception:
+                logger.exception("فشل إرسال بريد القبول للطلب %s", request_id)
 
             # 5. تحديث الإحصائيات (تقليل المتقدمين وزيادة المقبولين)
             stats = SystemStats.get_stats()
@@ -203,6 +206,9 @@ def approve_request(request, request_id):
             req_name = req.full_name
             req.delete()
 
+        # اكتملت المعاملة وحُفظ الحساب، فلا نحذف المستخدم من Supabase لو فشل حذف الملف فقط
+        created_user_id = None
+
         # 7. حذف ملف التعهد والمرفقات بعد نجاح المعاملة والتأكد من حفظ الحساب وحذف الطلب
         if pledge_file_url:
             delete_pledge(pledge_file_url)
@@ -212,6 +218,11 @@ def approve_request(request, request_id):
         return JsonResponse({"status": "success", "message": f"تم قبول {req_name} بنجاح.", "academic_number": academic_number})
 
     except Exception:
+        if created_user_id:
+            try:
+                supabase.auth.admin.delete_user(created_user_id)
+            except Exception:
+                logger.exception("فشل حذف مستخدم Supabase المعلق %s", created_user_id)
         logger.exception("Error in approve_request for request_id=%s", request_id)
         return JsonResponse({"status": "error", "message": "تعذر إتمام القبول"}, status=500)
 
