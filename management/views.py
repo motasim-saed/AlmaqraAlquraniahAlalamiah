@@ -279,8 +279,7 @@ def reject_request(request, request_id):
 @api_key_required
 def view_pledge(request, request_id):
     req = get_object_or_404(RegistrationRequest, id=request_id)
-    # استخدام الرابط المباشر الدائم كما طلبت
-    url = get_public_url(req.pledge_file_url)
+    url = get_signed_url(req.pledge_file_url, expires_in=600)
     if url:
         return JsonResponse({"status": "success", "url": url})
     return JsonResponse({"status": "error", "message": "File not found"}, status=404)
@@ -288,8 +287,7 @@ def view_pledge(request, request_id):
 @api_key_required
 def view_eligibility_proof(request, request_id):
     req = get_object_or_404(RegistrationRequest, id=request_id)
-    # استخدام الرابط المباشر الدائم كما طلبت
-    url = get_public_url(req.eligibility_proof)
+    url = get_signed_url(req.eligibility_proof, expires_in=600)
     if url:
         return JsonResponse({"status": "success", "url": url})
     return JsonResponse({"status": "error", "message": "File not found"}, status=404)
@@ -590,7 +588,20 @@ def api_register(request, role):
             return JsonResponse({"status": "error", "message": "هذا البريد مسجل مسبقاً."}, status=400)
             
         try:
-            from management.storage_service import upload_pledge
+            from management.storage_service import upload_pledge, validate_image_file
+
+            # التحقق من الملفات المرفقة قبل إنشاء الطلب أو رفع أي ملف
+            try:
+                if "pledge_file" in request.FILES:
+                    validate_image_file(request.FILES["pledge_file"])
+                if role == "teacher" and "eligibility_proof" in request.FILES:
+                    validate_image_file(request.FILES["eligibility_proof"])
+            except ValueError:
+                return JsonResponse(
+                    {"status": "error", "message": "الملف يجب أن يكون صورة بأقل من ٥ ميغابايت"},
+                    status=200
+                )
+
             obj = RegistrationRequest()
             obj.email = email
             obj.full_name = full_name

@@ -14,45 +14,59 @@ supabase = create_client(
 from io import BytesIO
 from PIL import Image
 
+MAX_UPLOAD_SIZE = 5 * 1024 * 1024  # 5 MB
+ALLOWED_IMAGE_EXTENSIONS = {'jpg', 'jpeg', 'png', 'webp', 'heic'}
+
+
+def validate_image_file(file):
+    if not file:
+        raise ValueError("الملف يجب أن يكون صورة بأقل من ٥ ميغابايت")
+
+    size = getattr(file, 'size', None)
+    if size is None:
+        file.seek(0, 2)
+        size = file.tell()
+        file.seek(0)
+
+    if size > MAX_UPLOAD_SIZE:
+        raise ValueError("الملف يجب أن يكون صورة بأقل من ٥ ميغابايت")
+
+    name = getattr(file, 'name', '') or ''
+    ext = name.rsplit('.', 1)[-1].lower() if '.' in name else ''
+    if ext not in ALLOWED_IMAGE_EXTENSIONS:
+        raise ValueError("الملف يجب أن يكون صورة بأقل من ٥ ميغابايت")
+
+    file.seek(0)
+    try:
+        with Image.open(file) as img:
+            img.verify()
+    except Exception:
+        raise ValueError("الملف يجب أن يكون صورة بأقل من ٥ ميغابايت")
+    finally:
+        file.seek(0)
+
+
 def upload_pledge(file):
+    # التحقق من الحجم والنوع وصحة الصورة قبل أي معالجة أو رفع
+    validate_image_file(file)
+
     # التأكد من أن المؤشر في بداية الملف لتفادى القراءة الفارغة
     file.seek(0)
-    
-    original_extension = file.name.split('.')[-1].lower()
-    is_image = original_extension in ['jpg', 'jpeg', 'png', 'webp', 'heic']
-    
-    if is_image:
-        extension = 'jpg'
-        content_type = 'image/jpeg'
-    elif original_extension == 'pdf':
-        extension = 'pdf'
-        content_type = getattr(file, 'content_type', 'application/pdf')
-    else:
-        extension = original_extension
-        content_type = getattr(file, 'content_type', 'application/octet-stream')
-        
-    file_name = f"{uuid.uuid4()}.{extension}"
-    file_bytes = None
 
-    if is_image:
-        try:
-            img = Image.open(file)
-            if img.mode in ("RGBA", "P"):
-                img = img.convert("RGB")
-            
-            # تصغير أبعاد الصورة لتقليل الحجم
-            img.thumbnail((1200, 1200))
-            
-            output_io = BytesIO()
-            img.save(output_io, format='JPEG', optimize=True, quality=60)
-            file_bytes = output_io.getvalue()
-        except Exception as e:
-            # في حال فشل الضغط، نرفع الملف كما هو بعد إرجاع المؤشر
-            file.seek(0)
-            file_bytes = file.read()
-    else:
-        file.seek(0) # ضمان البدء من الصفر
-        file_bytes = file.read()
+    extension = 'jpg'
+    content_type = 'image/jpeg'
+    file_name = f"{uuid.uuid4()}.{extension}"
+
+    img = Image.open(file)
+    if img.mode in ("RGBA", "P"):
+        img = img.convert("RGB")
+
+    # تصغير أبعاد الصورة لتقليل الحجم
+    img.thumbnail((1200, 1200))
+
+    output_io = BytesIO()
+    img.save(output_io, format='JPEG', optimize=True, quality=60)
+    file_bytes = output_io.getvalue()
 
     import time
     
@@ -85,15 +99,14 @@ def delete_pledge(file_name):
     except:
         pass
 
-def get_signed_url(file_name):
+def get_signed_url(file_name, expires_in=600):
     if not file_name or file_name.startswith('http'):
         return file_name
 
     try:
-        # زيادة مدة الرابط إلى ساعة (3600 ثانية) لضمان فتحه بنجاح
         response = supabase.storage.from_(
             settings.SUPABASE_STORAGE_BUCKET
-        ).create_signed_url(file_name, 3600)
+        ).create_signed_url(file_name, expires_in)
 
         if isinstance(response, dict):
             return response.get("signedURL") or response.get("signed_url")
