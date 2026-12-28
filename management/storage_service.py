@@ -13,9 +13,13 @@ supabase = create_client(
 
 from io import BytesIO
 from PIL import Image
+from pillow_heif import register_heif_opener
+
+register_heif_opener()
 
 MAX_UPLOAD_SIZE = 5 * 1024 * 1024  # 5 MB
 ALLOWED_IMAGE_EXTENSIONS = {'jpg', 'jpeg', 'png', 'webp', 'heic'}
+ALLOWED_EXTENSIONS = ALLOWED_IMAGE_EXTENSIONS | {'pdf'}
 
 
 def validate_image_file(file):
@@ -33,16 +37,19 @@ def validate_image_file(file):
 
     name = getattr(file, 'name', '') or ''
     ext = name.rsplit('.', 1)[-1].lower() if '.' in name else ''
-    if ext not in ALLOWED_IMAGE_EXTENSIONS:
+    if ext not in ALLOWED_EXTENSIONS:
         raise ValueError("الملف يجب أن يكون صورة بأقل من ٥ ميغابايت")
 
-    file.seek(0)
-    try:
-        with Image.open(file) as img:
-            img.verify()
-    except Exception:
-        raise ValueError("الملف يجب أن يكون صورة بأقل من ٥ ميغابايت")
-    finally:
+    if ext in ALLOWED_IMAGE_EXTENSIONS:
+        file.seek(0)
+        try:
+            with Image.open(file) as img:
+                img.verify()
+        except Exception:
+            raise ValueError("الملف يجب أن يكون صورة بأقل من ٥ ميغابايت")
+        finally:
+            file.seek(0)
+    else:
         file.seek(0)
 
 
@@ -53,20 +60,31 @@ def upload_pledge(file):
     # التأكد من أن المؤشر في بداية الملف لتفادى القراءة الفارغة
     file.seek(0)
 
-    extension = 'jpg'
-    content_type = 'image/jpeg'
-    file_name = f"{uuid.uuid4()}.{extension}"
+    name = getattr(file, 'name', '') or ''
+    ext = name.rsplit('.', 1)[-1].lower() if '.' in name else ''
 
-    img = Image.open(file)
-    if img.mode in ("RGBA", "P"):
-        img = img.convert("RGB")
+    if ext == 'pdf':
+        extension = 'pdf'
+        content_type = 'application/pdf'
+        file_name = f"{uuid.uuid4()}.{extension}"
+        file_bytes = file.read()
+    else:
+        extension = 'jpg'
+        content_type = 'image/jpeg'
+        file_name = f"{uuid.uuid4()}.{extension}"
+        try:
+            img = Image.open(file)
+            if img.mode in ("RGBA", "P"):
+                img = img.convert("RGB")
 
-    # تصغير أبعاد الصورة لتقليل الحجم
-    img.thumbnail((1200, 1200))
+            # تصغير أبعاد الصورة لتقليل الحجم
+            img.thumbnail((1200, 1200))
 
-    output_io = BytesIO()
-    img.save(output_io, format='JPEG', optimize=True, quality=60)
-    file_bytes = output_io.getvalue()
+            output_io = BytesIO()
+            img.save(output_io, format='JPEG', optimize=True, quality=60)
+            file_bytes = output_io.getvalue()
+        except Exception as exc:
+            raise ValueError("تعذر معالجة الصورة") from exc
 
     import time
     
