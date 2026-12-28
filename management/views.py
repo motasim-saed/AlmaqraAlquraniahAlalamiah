@@ -6,8 +6,10 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.conf import settings
 from django.views.decorators.csrf import csrf_exempt
+from django.core.cache import cache
 from django.db import connection, transaction
 import random
+import secrets
 import json
 
 from django.db.models import Max, F
@@ -681,12 +683,18 @@ def api_system_settings(request):
     return JsonResponse({"status": "error", "message": "Method not allowed"}, status=405)
 
 @csrf_exempt
+@api_key_required
 def api_forgot_password(request):
     """
     API لطلب استعادة كلمة المرور من خلال إرسال كود جديد للبريد الإلكتروني.
     """
     if request.method != "POST":
         return JsonResponse({"status": "error", "message": "Method not allowed"}, status=405)
+
+    generic_response = {
+        "status": "success",
+        "message": "إذا كان البريد مسجلاً فسيصلك رمز خلال دقائق.",
+    }
 
     try:
         # دعم البيانات القادمة كـ JSON أو Form Data
@@ -699,13 +707,18 @@ def api_forgot_password(request):
         if not email_input:
             return JsonResponse({"status": "error", "message": "البريد الإلكتروني مطلوب."}, status=400)
 
+        # حدّ زمني لكل بريد (60 ثانية)
+        cache_key = f"pwreset:{email_input}"
+        if not cache.add(cache_key, True, timeout=60):
+            return JsonResponse(generic_response)
+
         # 1. البحث عن المستخدم في جدول Profile
         profile = Profile.objects.filter(email=email_input).first()
         if not profile:
-            return JsonResponse({"status": "error", "message": "تأكد من صحة إدخال حسابك الصحيح."}, status=404)
+            return JsonResponse(generic_response)
 
         # 2. توليد رمز جديد (6 أرقام)
-        new_code = str(random.randint(100000, 999999))
+        new_code = str(secrets.randbelow(900000) + 100000)
 
         # 3. تحديث الكود في قاعدة البيانات (Profile)
         profile.private_code = new_code
@@ -734,20 +747,7 @@ def api_forgot_password(request):
         except Exception as email_err:
             print(f"Email Send Error: {email_err}")
 
-        # 6. تشفير البريد الإلكتروني للعرض (أول حرفين وآخر حرفين)
-        name, domain = profile.email.split('@')
-        if len(name) > 4:
-            masked_name = f"{name[:2]}****{name[-2:]}"
-        else:
-            masked_name = f"{name[0]}**{name[-1]}" if len(name) > 1 else f"{name}***"
-        
-        masked_email = f"{masked_name}@{domain}"
-
-        return JsonResponse({
-            "status": "success",
-            "message": f"تم إرسال رسالة إلى بريدك الإلكتروني {masked_email}",
-            "masked_email": masked_email
-        })
+        return JsonResponse(generic_response)
 
     except Exception as e:
         return JsonResponse({"status": "error", "message": str(e)}, status=500)
